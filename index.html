@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Prima e Dopo</title>
-<meta name="theme-color" content="#0e1a12">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,141 +12,158 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#0e1a12;--ink:#e9f2e4;--acc:#7fc46a;--mut:#9fb39a}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
-#stage{position:fixed;background:#000;overflow:hidden;border-radius:6px;touch-action:none}
-#stage video{transform-origin:50% 50%}
-#fbox{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px;border:2px solid #ffd84d;border-radius:4px;pointer-events:none;opacity:0;transform:scale(1.4);transition:transform .25s,opacity .25s}
-#fbox.on{opacity:1;transform:scale(1)}
-#fbox.dim{opacity:.45}
-#expo{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:10px;display:none;align-items:center;gap:10px;width:min(92vw,420px);padding:4px 6px 4px 14px;background:#000a;border-radius:999px;color:#ffd84d}
-#expo.on{display:flex}
-#frow{display:none}
-#frow.on{display:flex}
-#frow input{accent-color:#ffd84d}
-#frow small{width:4.2em;white-space:nowrap}
-#frow button{min-height:36px;font-size:14px;padding:0 12px}
-#info{position:fixed;inset:0;z-index:6;background:#0e1a12f5;padding:calc(env(safe-area-inset-top) + 16px) 16px 16px;overflow:auto;display:none;font:13px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
-#info.on{display:block}
-#info button{font-family:system-ui,sans-serif;margin-bottom:12px}
-#expo svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
-#expo input{flex:1;accent-color:#ffd84d;height:40px}
-#expo button{min-height:36px;font-size:14px}
-#stage.full{border-radius:0}
-#stage video,#stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#ov{opacity:.5;pointer-events:none}
+/* VOICE: a native camera, quiet and confident; the garden is the star.
+   IDEA: a viewfinder with a ghost of the past laid over it.
+   PICTURE: the live preview, edge to edge; everything else floats on frosted glass.
+   COLOUR and TYPE: black, white glass, one leaf-green accent for active states; system font like the OS camera.
+   LAYOUT: top capsules, bottom stack (sliders, lens capsule, thumb / shutter / flip). */
+:root{--acc:#9be07a;--glass:rgba(18,22,18,.42);--line:rgba(255,255,255,.16)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{margin:0;height:100%;background:#000;color:#fff;font:16px/1.35 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+#view{position:fixed;inset:0;overflow:hidden;background:#000;touch-action:none}
+#vid{position:absolute;transform-origin:50% 50%;object-fit:fill}
+#frame{position:absolute;pointer-events:none;box-shadow:0 0 0 200vmax rgba(0,0,0,.62);outline:1px solid rgba(255,255,255,.22)}
+#frame.full{box-shadow:none;outline:0}
+#frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5}
 #ov.diff{mix-blend-mode:difference}
-#grid{position:absolute;inset:0;pointer-events:none;display:none;background-image:linear-gradient(90deg,#fff6 1px,transparent 1px),linear-gradient(#fff6 1px,transparent 1px);background-size:33.333% 33.333%;background-position:-1px -1px}
+#grid{position:absolute;inset:0;display:none;background-image:linear-gradient(90deg,rgba(255,255,255,.35) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.35) 1px,transparent 1px);background-size:33.333% 33.333%;background-position:-1px -1px}
 #grid.on{display:block}
-#msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--mut)}
+#fbox{position:absolute;width:72px;height:72px;margin:-36px 0 0 -36px;border:1.5px solid #ffd84d;border-radius:6px;pointer-events:none;opacity:0;transform:scale(1.4);transition:transform .25s,opacity .25s}
+#fbox.on{opacity:1;transform:scale(1)}#fbox.dim{opacity:.45}
+#msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:32px;color:rgba(255,255,255,.75)}
 #msg:empty{display:none}
-header,footer{position:fixed;left:0;right:0;z-index:2;display:flex;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
-header{top:0;padding-top:calc(env(safe-area-inset-top) + 8px);padding-bottom:8px;justify-content:space-between;align-items:center;gap:8px}
-footer{bottom:0;flex-direction:column;align-items:center;gap:8px;padding-top:8px;padding-bottom:calc(env(safe-area-inset-bottom) + 14px)}
-body.full header{background:linear-gradient(#000a,#0000)}
-body.full footer{background:linear-gradient(#0000,#000b 30%)}
-button,label.btn{font:inherit;color:var(--ink);background:#1d2a20cc;border:1px solid #ffffff22;border-radius:999px;min-height:44px;min-width:44px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;white-space:nowrap}
-button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-button.ic{padding:0}
-button:focus-visible,label.btn:focus-within,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-button.on{background:var(--acc);color:#0e1a12;border-color:var(--acc)}
-.grp{display:flex;gap:8px;flex-wrap:nowrap}
-header .grp{gap:6px}
-#torch,#wb{display:none}
-#torch.av,#wb.av{display:inline-flex}
-#wb{font-size:13px;font-weight:700;letter-spacing:.02em}
-@media (max-width:380px){header button{min-width:40px}header .grp{gap:4px}#fmt{min-width:52px;padding:0 8px}}
-#fmt{font-variant-numeric:tabular-nums;min-width:62px;font-weight:600}
-#lens{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;max-width:520px}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
+#flash.go{animation:fl .28s ease-out}
+@keyframes fl{0%{opacity:.85}100%{opacity:0}}
+.shade{position:fixed;left:0;right:0;pointer-events:none;z-index:1}
+.shade.t{top:0;height:150px;background:linear-gradient(rgba(0,0,0,.45),transparent)}
+.shade.b{bottom:0;height:320px;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border:1px solid var(--line)}
+button{font:inherit;color:#fff;background:none;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+button:focus-visible,label:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.cap{display:flex;align-items:center;border-radius:999px;padding:3px}
+.cap>button{width:44px;height:44px;border-radius:50%}
+.cap>button.on{color:var(--acc);background:rgba(155,224,122,.16)}
+button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+header{position:fixed;z-index:2;top:calc(env(safe-area-inset-top) + 10px);left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;justify-content:space-between;gap:8px}
+#fmt{width:auto;padding:0 14px;font-weight:700;font-size:15px;letter-spacing:.01em;font-variant-numeric:tabular-nums;min-width:56px}
+#wb{font-size:12.5px;font-weight:800}
+#torch,#wb{display:none}#torch.av,#wb.av{display:inline-flex}
+footer{position:fixed;z-index:2;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 max(16px,env(safe-area-inset-left))}
+.pill{display:flex;align-items:center;gap:10px;width:min(100%,420px);height:44px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600}
+.pill>svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round}
+.pill small{width:3.6em;text-align:right;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;color:rgba(255,255,255,.8)}
+.pill button{height:32px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.14);font-size:13px;font-weight:700}
+.pill button.on{background:var(--acc);color:#102010}
+#frow,#expo{display:none}#frow.on,#expo.on{display:flex}
+#expo,#frow{color:#ffd84d}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:44px;background:transparent;margin:0;--p:50%;--c:#fff}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--c) var(--p),rgba(255,255,255,.28) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:var(--c);box-shadow:0 1px 6px rgba(0,0,0,.45)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.28)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--c)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:var(--c)}
+#expo input,#frow input{--c:#ffd84d}
 #lens:empty{display:none}
-#lens button{min-height:40px;padding:0 12px;font-size:14px;font-weight:600}
-#lens .sep{width:1px;background:#ffffff33;margin:6px 2px}
-.row{display:flex;align-items:center;gap:12px;width:100%;max-width:520px}
-.row input[type=range]{flex:1;accent-color:var(--acc);height:44px}
-.row small{color:var(--mut);width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
-.shots{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:520px}
-.shots>*{flex:1;display:flex}
-.shots>:last-child{justify-content:flex-end}
-.shots>:nth-child(2){justify-content:center}
-#shoot{width:76px;height:76px;border-radius:50%;padding:0;background:var(--ink);border:5px solid #0e1a12;box-shadow:0 0 0 3px var(--ink)}
-#shoot:active{transform:scale(.94)}
-#refth{width:48px;height:48px;border-radius:10px;object-fit:cover;border:2px solid var(--ink);background:#ffffff14}
-#refth[src=""]{display:none}
-input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
-#sheet{position:fixed;inset:0;z-index:5;background:#0e1a12f2;display:none;grid-template-rows:minmax(0,1fr) auto;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 14px)}
-#sheet.open{display:grid}
-#sheet img{width:100%;height:100%;object-fit:contain;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
-#sheet .grp{justify-content:center;flex-wrap:wrap;padding-top:12px}
-#hint{color:var(--mut);font-size:13px;text-align:center;padding-top:6px}
-#toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:3;background:#000b;color:#fff;padding:8px 16px;border-radius:999px;font-weight:600;pointer-events:none;opacity:0;transition:opacity .25s}
+#lens{gap:2px}
+#lens>button{width:auto;min-width:44px;height:38px;padding:0 10px;font-size:13px;font-weight:700}
+#lens>button.on{color:var(--acc);background:rgba(255,255,255,.14)}
+.shots{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:min(100%,420px)}
+#thumb{position:relative;justify-self:start;width:58px;height:58px;border-radius:14px;overflow:visible;display:grid;place-items:center;cursor:pointer}
+#thumb img{width:100%;height:100%;object-fit:cover;border-radius:13px;display:block}
+#thumb img[src=""]{display:none}
+#thumb .plus{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
+#thumb.has .plus{display:none}
+#thumb span{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:4px;font-size:11px;font-weight:600;color:rgba(255,255,255,.85);white-space:nowrap;text-shadow:0 1px 3px #000}
+#clear{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;background:#1b1f1b;border:1px solid var(--line);display:none}
+#clear svg{width:14px;height:14px;stroke-width:2.4}
+#thumb.has #clear{display:inline-flex}
+#clear::after{content:"";position:absolute;inset:-9px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#shoot{width:80px;height:80px;border-radius:50%;border:4px solid #fff;padding:4px;background:none}
+#shoot i{display:block;width:100%;height:100%;border-radius:50%;background:#fff;transition:transform .12s}
+#shoot:active i{transform:scale(.88)}
+#flip{justify-self:end;width:54px;height:54px;border-radius:50%}
+#flip svg{width:26px;height:26px}
+#toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:3;padding:9px 18px;border-radius:999px;font-weight:700;font-size:15px;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap}
 #toast.on{opacity:1}
-@media (prefers-reduced-motion:reduce){#shoot:active{transform:none}#toast{transition:none}}
+#sheet{position:fixed;inset:0;z-index:5;background:#000;display:none}
+#sheet.open{display:block}
+#res{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+#sheet .top{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px}
+#sheet .top button{width:44px;height:44px;border-radius:50%}
+#sheet .bar{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 12px}
+#sheet .acts{display:flex;gap:6px;padding:5px;border-radius:999px;flex-wrap:wrap;justify-content:center;max-width:100%}
+#sheet .acts button{height:42px;padding:0 16px;border-radius:999px;font-size:15px;font-weight:600}
+#sheet .acts button.pri{background:#fff;color:#000}
+#hint{font-size:13px;color:rgba(255,255,255,.85);text-align:center;text-shadow:0 1px 3px #000;min-height:1em}
+#info{position:fixed;inset:0;z-index:6;background:#0b0e0bf5;padding:calc(env(safe-area-inset-top) + 16px) 16px 16px;overflow:auto;display:none;font:13px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
+#info.on{display:block}
+#info button{font:600 15px system-ui,sans-serif;height:40px;padding:0 16px;border-radius:999px;margin-bottom:12px}
+@media (max-width:370px){.cap>button{width:40px;height:40px}#fmt{padding:0 10px}}
+@media (prefers-reduced-motion:reduce){#flash.go{animation:none}#shoot i,#toast,#fbox{transition:none}}
 </style>
 </head>
 <body>
-<div id="stage">
+<div id="view">
   <video id="vid" playsinline muted autoplay></video>
-  <img id="ov" alt="">
-  <div id="grid"></div>
+  <div id="frame"><img id="ov" alt=""><div id="grid"></div></div>
   <div id="fbox"></div>
   <div id="msg">Avvio fotocamera…</div>
 </div>
-<div id="toast"></div>
+<div class="shade t"></div><div class="shade b"></div>
+<div id="flash"></div>
+<div id="toast" class="glass"></div>
 
 <header id="hdr">
-  <div class="grp">
-    <button id="fmt" title="Formato (4:3, 1:1, 16:9, Full)">4:3</button>
-    <button id="mode" class="ic" title="Modalità sovrapposizione: Trasparenza / Differenza" aria-label="Modalità sovrapposizione"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="12" height="12" rx="2"/><rect x="9" y="9" width="12" height="12" rx="2"/></svg></button>
+  <div class="cap glass">
+    <button id="fmt" title="Formato (tieni premuto per la diagnostica)">4:3</button>
+    <button id="mode" title="Sovrapposizione: Trasparenza / Differenza" aria-label="Modalità sovrapposizione"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="12" height="12" rx="2.5"/><rect x="9" y="9" width="12" height="12" rx="2.5"/></svg></button>
   </div>
-  <div class="grp">
-    <button id="torch" class="ic" title="Torcia" aria-label="Torcia"><svg viewBox="0 0 24 24"><path d="M13 2L5 13h6l-1 9 8-11h-6z"/></svg></button>
-    <button id="wb" class="ic" title="Blocca bilanciamento del bianco" aria-label="Blocca bilanciamento del bianco">WB</button>
-    <button id="gridb" class="ic" title="Griglia" aria-label="Griglia"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg></button>
-    <button id="flip" class="ic" title="Fotocamera anteriore/posteriore" aria-label="Cambia fotocamera"><svg viewBox="0 0 24 24"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="M9 13a3 3 0 0 1 5.2-2M15 13a3 3 0 0 1-5.2 2"/><path d="M14 9v2h-2M10 17v-2h2"/></svg></button>
+  <div class="cap glass">
+    <button id="torch" title="Torcia" aria-label="Torcia"><svg viewBox="0 0 24 24"><path d="M13 2L5 13h6l-1 9 8-11h-6z"/></svg></button>
+    <button id="wb" title="Blocca bilanciamento del bianco" aria-label="Blocca bilanciamento del bianco">WB</button>
+    <button id="gridb" title="Griglia" aria-label="Griglia"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg></button>
   </div>
 </header>
 
 <footer id="ftr">
-  <div id="expo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><input id="ev" type="range" aria-label="Esposizione"><button id="evauto">Auto</button></div>
-  <div id="lens"></div>
-  <div class="row" id="frow">
-    <span>Fuoco</span>
-    <input id="fd" type="range" aria-label="Distanza di messa a fuoco">
-    <small id="fdv">AF</small>
-    <button id="af" class="on">AF</button>
-  </div>
-  <div class="row">
-    <span>Prima</span>
-    <input id="op" type="range" min="0" max="100" value="50" aria-label="Trasparenza foto prima">
-    <small id="opv">50%</small>
-  </div>
+  <div id="expo" class="pill glass"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><input id="ev" type="range" aria-label="Esposizione"><button id="evauto">Auto</button></div>
+  <div id="frow" class="pill glass"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/></svg><input id="fd" type="range" aria-label="Distanza di messa a fuoco"><small id="fdv">auto</small><button id="af" class="on">AF</button></div>
+  <div class="pill glass" title="Trasparenza della foto prima"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="12" height="12" rx="2.5"/><rect x="9" y="9" width="12" height="12" rx="2.5" stroke-dasharray="2.5 2.5"/></svg><input id="op" type="range" min="0" max="100" value="50" aria-label="Trasparenza foto prima"><small id="opv">50%</small></div>
+  <div id="lens" class="cap glass"></div>
   <div class="shots">
-    <div><label class="btn" title="Scegli la foto prima dalla galleria"><img id="refth" src="" alt=""><span id="pick">Scegli prima</span><input id="file" type="file" accept="image/*"></label></div>
-    <div><button id="shoot" aria-label="Scatta"></button></div>
-    <div><button id="clear" title="Rimuovi foto prima">Rimuovi</button></div>
+    <label id="thumb" class="glass" title="Scegli la foto prima dalla galleria">
+      <img id="refth" src="" alt="Foto prima">
+      <svg class="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      <span id="pick">Foto prima</span>
+      <input id="file" type="file" accept="image/*">
+      <button id="clear" title="Rimuovi foto prima" aria-label="Rimuovi foto prima"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </label>
+    <button id="shoot" aria-label="Scatta"><i></i></button>
+    <button id="flip" class="glass" title="Fotocamera anteriore/posteriore" aria-label="Cambia fotocamera"><svg viewBox="0 0 24 24"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="M9 13a3 3 0 0 1 5.2-2M15 13a3 3 0 0 1-5.2 2"/><path d="M14 9v2h-2M10 17v-2h2"/></svg></button>
   </div>
 </footer>
 
-<div id="info"><button id="infox">Chiudi</button><div id="infot"></div></div>
+<div id="info"><button id="infox" class="glass">Chiudi</button><div id="infot"></div></div>
 
 <div id="sheet">
   <img id="res" alt="Foto scattata">
-  <div>
-    <div class="grp">
-      <button id="save" class="on">Salva foto</button>
-      <button id="combo">Salva prima/dopo</button>
-      <button id="asref">Usa come prima</button>
-      <button id="close">Chiudi</button>
-    </div>
+  <div class="top"><button id="close" class="glass" aria-label="Chiudi"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="bar">
     <div id="hint"></div>
+    <div class="acts glass">
+      <button id="save" class="pri">Salva</button>
+      <button id="combo">Prima/Dopo</button>
+      <button id="asref">Usa come prima</button>
+    </div>
   </div>
 </div>
 
 <script>
 {
 const $=id=>document.getElementById(id);
-const vid=$('vid'),ov=$('ov'),stage=$('stage'),msg=$('msg');
+const vid=$('vid'),ov=$('ov'),frame=$('frame'),view=$('view'),msg=$('msg');
 const FORMATS=['4:3','1:1','16:9','full'];
 let stream=null,facing='environment',deviceId=null,zoom=null,dz=1,lensF=1,fmt='4:3',ratio=3/4,refBlob=null,refUrl='',lastBlob=null,lastUrl='';
 
@@ -156,46 +173,51 @@ async function put(k,v){const d=await db;if(!d)return;try{const t=d.transaction(
 async function get(k){const d=await db;if(!d)return null;return new Promise(r=>{try{const q=d.transaction('k').objectStore('k').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
 
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1100)}
+function paint(r){const p=(r.value-r.min)/((r.max-r.min)||1)*100;r.style.setProperty('--p',p+'%')}
 
 function setRef(blob,store=true){
   if(refUrl)URL.revokeObjectURL(refUrl);
   refBlob=blob;refUrl=blob?URL.createObjectURL(blob):'';
   ov.src=refUrl;$('refth').src=refUrl;ov.style.display=refUrl?'':'none';
-  $('pick').textContent=blob?'Cambia':'Scegli prima';
+  $('thumb').classList.toggle('has',!!blob);$('pick').textContent=blob?'Prima':'Foto prima';
   if(store)put('ref',blob||null);
 }
 
-/* ---- format & layout ---- */
+/* ---- format & layout: preview edge to edge, format shown as a frame ---- */
 function setFmt(f,store=true){
   fmt=FORMATS.includes(f)?f:'4:3';
   $('fmt').textContent=fmt==='full'?'Full':fmt;
-  document.body.classList.toggle('full',fmt==='full');stage.classList.toggle('full',fmt==='full');
+  frame.classList.toggle('full',fmt==='full');
   layout();if(store)put('fmt',fmt);
 }
 function layout(){
-  const vw=innerWidth,vh=innerHeight;
-  if(fmt==='full'){ratio=vw/vh;Object.assign(stage.style,{left:'0px',top:'0px',width:vw+'px',height:vh+'px'});return}
-  const top=$('hdr').getBoundingClientRect().bottom,bot=$('ftr').getBoundingClientRect().top;
-  const W=vw-8,H=Math.max(50,bot-top-8),portrait=H>W;
+  const W=innerWidth,H=innerHeight;
   const base={'4:3':4/3,'1:1':1,'16:9':16/9}[fmt];
-  ratio=portrait?1/base:base;
-  let w=W,h=W/ratio;if(h>H){h=H;w=H*ratio}
-  Object.assign(stage.style,{left:Math.round((vw-w)/2)+'px',top:Math.round(top+4+(H-h)/2)+'px',width:Math.round(w)+'px',height:Math.round(h)+'px'});
+  ratio=fmt==='full'?W/H:(W<H?1/base:base);
+  let fw=W,fh=W/ratio;if(fh>H){fh=H;fw=H*ratio}
+  const top=$('hdr').getBoundingClientRect().bottom+8,bot=H-$('ftr').getBoundingClientRect().top+8;
+  let fy=(H-fh)/2;
+  if(fh<=H-top-bot)fy=top+(H-top-bot-fh)/2;else if(fh<=H-top)fy=Math.min(top,fy);
+  const fx=(W-fw)/2;
+  Object.assign(frame.style,{left:fx+'px',top:fy+'px',width:fw+'px',height:fh+'px'});
+  const vw=vid.videoWidth||3,vh=vid.videoHeight||4,s=Math.max(fw/vw,fh/vh);
+  Object.assign(vid.style,{width:vw*s+'px',height:vh*s+'px',left:fx+(fw-vw*s)/2+'px',top:fy+(fh-vh*s)/2+'px'});
 }
 addEventListener('resize',layout);
 new ResizeObserver(layout).observe($('ftr'));
+vid.addEventListener('loadedmetadata',layout);vid.addEventListener('resize',layout);
 
 /* ---- camera ---- */
 function lensName(label,i){
   const l=(label||'').toLowerCase();
   if(/triple|tripla|dual|doppia/.test(l))return 'Auto';
-  if(/ultra/.test(l))return 'Grandangolo 0.5×';
+  if(/ultra/.test(l))return '0.5×';
   if(/tele/.test(l))return 'Tele';
   if(/^back camera$|^fotocamera \(?posteriore\)?$/.test(l))return '1×';
-  return 'Obiettivo '+(i+1);
+  return 'C'+(i+1);
 }
 const isBack=d=>/back|rear|posterior|environment|facing back/i.test(d.label)||!/front|anterior|user|facing front/i.test(d.label);
-const rank=n=>n.startsWith('Grandangolo')?0:n==='1×'?1:n==='Tele'?2:n.startsWith('Obiettivo')?3:4;
+const rank=n=>n==='0.5×'?0:n==='1×'?1:n==='Tele'?2:n.startsWith('C')?3:4;
 
 async function start(){
   if(stream)stream.getTracks().forEach(t=>t.stop());
@@ -207,8 +229,7 @@ async function start(){
     try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:want})}
     catch(e){if(!want.deviceId)throw e;deviceId=null;stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},...res}})}
     vid.srcObject=stream;await vid.play().catch(()=>{});
-    dz=1;vidTf();hideExpo();
-    msg.textContent='';
+    dz=1;vidTf();hideExpo();msg.textContent='';
     await buildLens();
   }catch(e){msg.textContent='Non riesco ad accedere alla fotocamera ('+(e.name||e)+'). Controlla i permessi del browser per questo sito.'}
 }
@@ -219,29 +240,28 @@ async function buildLens(){
   const cur=track.getSettings().deviceId;lensF=1;
   if(facing==='environment'){
     let devs=[];try{devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'&&d.deviceId)}catch(e){}
-    let back=devs.filter(isBack).map((d,i)=>({id:d.deviceId,name:lensName(d.label,i)}));
+    let back=devs.filter(isBack).map((d,i)=>({id:d.deviceId,name:lensName(d.label,i),label:d.label}));
     if(back.some(d=>d.name!=='Auto'))back=back.filter(d=>d.name!=='Auto'||d.id===cur);
     back.sort((a,b)=>rank(a.name)-rank(b.name));
     if(back.length>1)for(const d of back){
-      const b=document.createElement('button');b.textContent=d.name;b.classList.toggle('on',d.id===cur);if(d.id===cur)lensF=d.name.startsWith('Grandangolo')?.5:1;
-      b.onclick=()=>{deviceId=d.id;zoom=null;put('dev',d.id);toast(d.name);start()};box.appendChild(b);
+      const b=document.createElement('button');b.textContent=d.name;b.title=d.label||d.name;b.classList.toggle('on',d.id===cur);
+      if(d.id===cur)lensF=d.name==='0.5×'?.5:1;
+      b.onclick=()=>{if(d.id===cur)return;deviceId=d.id;zoom=null;put('dev',d.id);start()};box.appendChild(b);
     }
   }
-  setupFocus(track);
-  setupLight(track);
-  layout();
+  setupFocus(track);setupLight(track);layout();
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(!stream||stream.getVideoTracks().every(t=>t.readyState==='ended')))start()});
 
 /* ---- controls ---- */
-function applyOp(){const v=$('op').value;ov.style.opacity=v/100;$('opv').textContent=v+'%'}
+function applyOp(){const r=$('op');ov.style.opacity=r.value/100;$('opv').textContent=r.value+'%';paint(r)}
 $('op').addEventListener('input',()=>{applyOp();put('op',$('op').value)});
 $('fmt').onclick=()=>{setFmt(FORMATS[(FORMATS.indexOf(fmt)+1)%FORMATS.length]);toast('Formato '+$('fmt').textContent)};
 $('mode').onclick=()=>{const d=ov.classList.toggle('diff');$('mode').classList.toggle('on',d);toast(d?'Differenza':'Trasparenza')};
 $('gridb').onclick=()=>$('gridb').classList.toggle('on',$('grid').classList.toggle('on'));
 $('flip').onclick=()=>{facing=facing==='environment'?'user':'environment';zoom=null;start()};
 $('file').onchange=e=>{const f=e.target.files[0];if(f)setRef(f);e.target.value=''};
-$('clear').onclick=()=>setRef(null);
+$('clear').onclick=e=>{e.preventDefault();e.stopPropagation();setRef(null)};
 
 /* ---- zoom (hardware if available, else digital) ---- */
 const trk=()=>stream?.getVideoTracks()[0];
@@ -250,7 +270,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 function vidTf(){vid.style.transform=(facing==='user'?'scaleX(-1) ':'')+(dz>1?'scale('+dz+')':'')}
 function curZoom(){return zcap()?(zoom??trk().getSettings().zoom??1):dz}
 let zBusy=false,zWant=null;
-async function setZoom(z,quiet){
+async function setZoom(z){
   const c=zcap();
   if(c){
     zoom=clamp(z,c.min,c.max);zWant=zoom;
@@ -259,12 +279,10 @@ async function setZoom(z,quiet){
   toast((Math.round(curZoom()*lensF*10)/10)+'×'+(c?'':' digitale'));
 }
 /* detents: the pinch sticks to these levels */
-let snapAt=null;
 function pinchZoom(raw){
   const levels=lensF<1?[.5,1,2]:[1,2,3,5,10],disp=raw*lensF;
   const hit=levels.find(l=>Math.abs(disp/l-1)<.07);
-  if(hit!=null){raw=hit/lensF;snapAt=hit;}else snapAt=null;
-  setZoom(raw,true);
+  setZoom(hit!=null?hit/lensF:raw);
 }
 
 /* ---- torch & white balance lock ---- */
@@ -284,7 +302,7 @@ $('torch').onclick=async()=>{
 };
 $('wb').onclick=async()=>{
   const want=!wbLock;
-  try{await trk().applyConstraints({advanced:[{whiteBalanceMode:want?'manual':'continuous'}]});wbLock=want;$('wb').classList.toggle('on',wbLock);toast(wbLock?'Bilanciamento bianco bloccato':'Bilanciamento bianco automatico')}
+  try{await trk().applyConstraints({advanced:[{whiteBalanceMode:want?'manual':'continuous'}]});wbLock=want;$('wb').classList.toggle('on',wbLock);toast(wbLock?'Bianco bloccato':'Bianco automatico')}
   catch(e){toast('Blocco non disponibile')}
 };
 
@@ -292,19 +310,19 @@ $('wb').onclick=async()=>{
 function setupFocus(t){
   const c=t.getCapabilities?.()||{},fd=c.focusDistance,ok=fd&&fd.max>fd.min&&c.focusMode?.includes('manual');
   $('frow').classList.toggle('on',!!ok);if(!ok)return;
-  const r=$('fd');r.min=fd.min;r.max=fd.max;r.step=fd.step||0.01;r.value=t.getSettings().focusDistance??fd.min;
+  const r=$('fd');r.min=fd.min;r.max=fd.max;r.step=fd.step||0.01;r.value=t.getSettings().focusDistance??fd.min;paint(r);
   setAF(t.getSettings().focusMode!=='manual');
 }
 function setAF(on){$('af').classList.toggle('on',on);$('fdv').textContent=on?'auto':(+$('fd').value).toFixed(2)+' m'}
 let fBusy=false,fWant=null;
 $('fd').addEventListener('input',async()=>{
-  setAF(false);fWant=+$('fd').value;if(fBusy)return;fBusy=true;
+  paint($('fd'));setAF(false);fWant=+$('fd').value;if(fBusy)return;fBusy=true;
   while(fWant!=null){const v=fWant;fWant=null;try{await trk().applyConstraints({advanced:[{focusMode:'manual',focusDistance:v}]})}catch(e){toast('Fuoco manuale rifiutato')}}
   fBusy=false;
 });
 $('af').onclick=async()=>{try{await trk().applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}setAF(true);toast('Autofocus')};
 
-/* ---- diagnostics: open the app with #info ---- */
+/* ---- diagnostics: long-press the format button, or open with #info ---- */
 async function showInfo(){
   const t=trk(),devs=await navigator.mediaDevices.enumerateDevices().catch(()=>[]);
   $('infot').textContent='Browser: '+navigator.userAgent+'\n\nFotocamere:\n'+devs.filter(d=>d.kind==='videoinput').map(d=>' - '+d.label).join('\n')+
@@ -320,13 +338,12 @@ let lp=0;$('fmt').addEventListener('pointerdown',()=>{lp=setTimeout(showInfo,150
 const fbox=$('fbox');let fT=0,eT=0;
 function hideExpo(){$('expo').classList.remove('on');fbox.classList.remove('on','dim')}
 function keepExpo(){clearTimeout(eT);eT=setTimeout(hideExpo,5000)}
-async function focusAt(px,py){
+async function focusAt(cx,cy){
   const t=trk();if(!t)return;
-  fbox.style.left=px+'px';fbox.style.top=py+'px';fbox.classList.remove('on','dim');void fbox.offsetWidth;fbox.classList.add('on');
+  fbox.style.left=cx+'px';fbox.style.top=cy+'px';fbox.classList.remove('on','dim');void fbox.offsetWidth;fbox.classList.add('on');
   clearTimeout(fT);fT=setTimeout(()=>fbox.classList.add('dim'),1200);
-  const vw=vid.videoWidth,vh=vid.videoHeight,W=stage.clientWidth,H=stage.clientHeight;
-  const sc=Math.max(W/vw,H/vh)*dz;
-  let nx=clamp((px-(W-vw*sc)/2)/(vw*sc),0,1),ny=clamp((py-(H-vh*sc)/2)/(vh*sc),0,1);
+  const r=vid.getBoundingClientRect();
+  let nx=clamp((cx-r.left)/r.width,0,1),ny=clamp((cy-r.top)/r.height,0,1);
   if(facing==='user')nx=1-nx;
   const caps=t.getCapabilities?.()||{},sup=navigator.mediaDevices.getSupportedConstraints?.()||{};
   const mode=a=>a?.includes('single-shot')?'single-shot':a?.includes('continuous')?'continuous':null;
@@ -339,13 +356,13 @@ async function focusAt(px,py){
   }
   const ec=caps.exposureCompensation;
   if(ec&&ec.max>ec.min){
-    const ev=$('ev');ev.min=ec.min;ev.max=ec.max;ev.step=ec.step||0.1;ev.value=t.getSettings().exposureCompensation??0;
+    const ev=$('ev');ev.min=ec.min;ev.max=ec.max;ev.step=ec.step||0.1;ev.value=t.getSettings().exposureCompensation??0;paint(ev);
     $('expo').classList.add('on');keepExpo();
   }else if(!ok)toast('Fuoco al tocco non supportato qui');
 }
 let eBusy=false,eWant=null;
 $('ev').addEventListener('input',async()=>{
-  keepExpo();eWant=+$('ev').value;if(eBusy)return;eBusy=true;
+  paint($('ev'));keepExpo();eWant=+$('ev').value;if(eBusy)return;eBusy=true;
   while(eWant!=null){const v=eWant;eWant=null;try{await trk().applyConstraints({advanced:[{exposureCompensation:v}]})}catch(e){}}
   eBusy=false;
 });
@@ -361,22 +378,22 @@ $('evauto').onclick=async()=>{
 /* ---- gestures on the preview: tap = focus, two fingers = zoom ---- */
 const pts=new Map();let pinch=null,tap=null,pinched=false;
 const dist=()=>{const [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
-stage.addEventListener('pointerdown',e=>{
-  try{stage.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+view.addEventListener('pointerdown',e=>{
+  try{view.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pts.size===1){tap={x:e.clientX,y:e.clientY};pinched=false}
-  if(pts.size===2){pinch={d:dist(),z:curZoom()};pinched=true;tap=null;snapAt=null}
+  if(pts.size===2){pinch={d:dist(),z:curZoom()};pinched=true;tap=null}
 });
-stage.addEventListener('pointermove',e=>{
+view.addEventListener('pointermove',e=>{
   if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch&&pts.size>=2)pinchZoom(pinch.z*dist()/pinch.d);
   else if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>12)tap=null;
 });
 const up=e=>{
   pts.delete(e.pointerId);if(pts.size<2)pinch=null;
-  if(pts.size===0){if(tap&&!pinched&&e.type==='pointerup'){const r=stage.getBoundingClientRect();focusAt(e.clientX-r.left,e.clientY-r.top)}tap=null}
+  if(pts.size===0){if(tap&&!pinched&&e.type==='pointerup')focusAt(e.clientX,e.clientY);tap=null}
 };
-stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
-stage.addEventListener('wheel',e=>{e.preventDefault();snapAt=null;setZoom(curZoom()*(e.deltaY<0?1.1:1/1.1))},{passive:false});
+view.addEventListener('pointerup',up);view.addEventListener('pointercancel',up);
+view.addEventListener('wheel',e=>{e.preventDefault();setZoom(curZoom()*(e.deltaY<0?1.1:1/1.1))},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 
 /* ---- capture (center crop to the chosen format) ---- */
@@ -384,6 +401,7 @@ const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getF
 const toBlob=c=>new Promise(r=>c.toBlob(r,'image/jpeg',.92));
 $('shoot').onclick=async()=>{
   const vw=vid.videoWidth,vh=vid.videoHeight;if(!vw)return;
+  const fl=$('flash');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');
   let sw=vw,sh=vh;if(vw/vh>ratio)sw=Math.round(vh*ratio);else sh=Math.round(vw/ratio);
   sw=Math.round(sw/dz);sh=Math.round(sh/dz);
   const c=document.createElement('canvas');c.width=sw;c.height=sh;
@@ -396,7 +414,7 @@ $('shoot').onclick=async()=>{
   $('hint').textContent='';$('sheet').classList.add('open');
 };
 $('close').onclick=()=>$('sheet').classList.remove('open');
-$('asref').onclick=()=>{setRef(lastBlob);$('sheet').classList.remove('open')};
+$('asref').onclick=()=>{setRef(lastBlob);$('sheet').classList.remove('open');toast('Nuova foto prima')};
 
 async function deliver(blob,name){
   const file=new File([blob],name,{type:'image/jpeg'});
@@ -417,7 +435,7 @@ $('combo').onclick=async()=>{
   const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
   cover(x,a,0,0,w,h);cover(x,b,side?w+g:0,side?0:h+g,w,h);
   const fs=Math.round(Math.min(w,h)*.07);x.font='600 '+fs+'px system-ui,sans-serif';x.textBaseline='top';
-  const lab=(t,lx,ly)=>{const p=fs*.4,tw=x.measureText(t).width;x.fillStyle='#0e1a12cc';x.fillRect(lx,ly,tw+p*2,fs+p*2);x.fillStyle='#fff';x.fillText(t,lx+p,ly+p)};
+  const lab=(t,lx,ly)=>{const p=fs*.4,tw=x.measureText(t).width;x.fillStyle='rgba(14,26,18,.8)';x.fillRect(lx,ly,tw+p*2,fs+p*2);x.fillStyle='#fff';x.fillText(t,lx+p,ly+p)};
   lab('Prima',fs*.5,fs*.5);lab('Dopo',(side?w+g:0)+fs*.5,(side?0:h+g)+fs*.5);
   URL.revokeObjectURL(a.src);URL.revokeObjectURL(b.src);
   deliver(await toBlob(c),'prima-dopo_'+stamp()+'.jpg');
@@ -427,7 +445,8 @@ $('combo').onclick=async()=>{
 (async()=>{
   const [r,o,f,d]=await Promise.all([get('ref'),get('op'),get('fmt'),get('dev')]);
   if(r)setRef(r,false);
-  if(o!=null){$('op').value=o;applyOp()}
+  if(o!=null)$('op').value=o;
+  applyOp();
   setFmt(f||'4:3',false);
   if(d)deviceId=d;
   await start();
