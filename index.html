@@ -81,9 +81,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 #hint{color:var(--mut);font-size:13px;text-align:center;padding-top:6px}
 #toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:3;background:#000b;color:#fff;padding:8px 16px;border-radius:999px;font-weight:600;pointer-events:none;opacity:0;transition:opacity .25s}
 #toast.on{opacity:1}
-#toast.snap{background:var(--acc);color:#0e1a12;box-shadow:0 0 0 2px #0e1a12,0 2px 10px #0008;font-size:18px;animation:pop .22s ease-out}
-@keyframes pop{0%{transform:translate(-50%,-50%) scale(1.35)}100%{transform:translate(-50%,-50%) scale(1)}}
-@media (prefers-reduced-motion:reduce){#shoot:active{transform:none}#toast{transition:none}#toast.snap{animation:none}}
+@media (prefers-reduced-motion:reduce){#shoot:active{transform:none}#toast{transition:none}}
 </style>
 </head>
 <body>
@@ -157,7 +155,7 @@ const db=new Promise(r=>{try{const q=indexedDB.open('primadopo',1);q.onupgradene
 async function put(k,v){const d=await db;if(!d)return;try{const t=d.transaction('k','readwrite');v==null?t.objectStore('k').delete(k):t.objectStore('k').put(v,k)}catch(e){}}
 async function get(k){const d=await db;if(!d)return null;return new Promise(r=>{try{const q=d.transaction('k').objectStore('k').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
 
-function toast(t,snap){const e=$('toast');e.textContent=t;if(snap&&!e.classList.contains('snap')){e.classList.remove('snap');void e.offsetWidth}e.classList.toggle('snap',!!snap);e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1100)}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1100)}
 
 function setRef(blob,store=true){
   if(refUrl)URL.revokeObjectURL(refUrl);
@@ -258,7 +256,7 @@ async function setZoom(z,quiet){
     zoom=clamp(z,c.min,c.max);zWant=zoom;
     if(!zBusy){zBusy=true;while(zWant!=null){const w=zWant;zWant=null;try{await trk().applyConstraints({advanced:[{zoom:w}]})}catch(e){}}zBusy=false}
   }else{dz=clamp(z,1,5);vidTf()}
-  toast((Math.round(curZoom()*lensF*10)/10)+'×'+(c?'':' digitale'),snapAt!=null);
+  toast((Math.round(curZoom()*lensF*10)/10)+'×'+(c?'':' digitale'));
 }
 /* detents: the pinch sticks to these levels with a haptic click */
 function haptic(){
