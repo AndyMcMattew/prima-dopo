@@ -166,10 +166,9 @@ new ResizeObserver(layout).observe($('ftr'));
 /* ---- camera ---- */
 function lensName(label,i){
   const l=(label||'').toLowerCase();
-  if(/ultra|grandangol/.test(l))return 'Grandangolo 0.5×';
+  if(/triple|tripla|dual|doppia/.test(l))return 'Auto';
+  if(/ultra/.test(l))return 'Grandangolo 0.5×';
   if(/tele/.test(l))return 'Tele';
-  if(/triple|tripla/.test(l))return 'Auto (3 obiettivi)';
-  if(/dual|doppia/.test(l))return 'Auto (2 obiettivi)';
   if(/^back camera$|^fotocamera posteriore$/.test(l))return '1×';
   return 'Obiettivo '+(i+1);
 }
@@ -198,7 +197,9 @@ async function buildLens(){
   const cur=track.getSettings().deviceId;
   if(facing==='environment'){
     let devs=[];try{devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'&&d.deviceId)}catch(e){}
-    const back=devs.filter(isBack).map((d,i)=>({id:d.deviceId,name:lensName(d.label,i)})).sort((a,b)=>rank(a.name)-rank(b.name));
+    let back=devs.filter(isBack).map((d,i)=>({id:d.deviceId,name:lensName(d.label,i)}));
+    if(back.some(d=>d.name!=='Auto'))back=back.filter(d=>d.name!=='Auto'||d.id===cur);
+    back.sort((a,b)=>rank(a.name)-rank(b.name));
     if(back.length>1)for(const d of back){
       const b=document.createElement('button');b.textContent=d.name;b.classList.toggle('on',d.id===cur);
       b.onclick=()=>{deviceId=d.id;zoom=null;put('dev',d.id);toast(d.name);start()};box.appendChild(b);
