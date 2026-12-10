@@ -258,16 +258,12 @@ async function setZoom(z,quiet){
   }else{dz=clamp(z,1,5);vidTf()}
   toast((Math.round(curZoom()*lensF*10)/10)+'×'+(c?'':' digitale'));
 }
-/* detents: the pinch sticks to these levels with a haptic click */
-function haptic(){
-  try{navigator.vibrate?.(12)}catch(e){}
-  try{const l=document.createElement('label'),i=document.createElement('input');l.ariaHidden='true';l.style.display='none';i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);document.head.appendChild(l);l.click();l.remove()}catch(e){}
-}
+/* detents: the pinch sticks to these levels */
 let snapAt=null;
 function pinchZoom(raw){
   const levels=lensF<1?[.5,1,2]:[1,2,3,5,10],disp=raw*lensF;
   const hit=levels.find(l=>Math.abs(disp/l-1)<.07);
-  if(hit!=null){raw=hit/lensF;if(snapAt!==hit){snapAt=hit;haptic()}}else snapAt=null;
+  if(hit!=null){raw=hit/lensF;snapAt=hit;}else snapAt=null;
   setZoom(raw,true);
 }
 
@@ -376,7 +372,7 @@ stage.addEventListener('pointermove',e=>{
   else if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>12)tap=null;
 });
 const up=e=>{
-  pts.delete(e.pointerId);if(pinch&&pts.size<2&&snapAt!=null&&e.type==='pointerup')haptic();if(pts.size<2)pinch=null;
+  pts.delete(e.pointerId);if(pts.size<2)pinch=null;
   if(pts.size===0){if(tap&&!pinched&&e.type==='pointerup'){const r=stage.getBoundingClientRect();focusAt(e.clientX-r.left,e.clientY-r.top)}tap=null}
 };
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
