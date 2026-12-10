@@ -21,7 +21,8 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
 html,body{margin:0;height:100%;background:#000;color:#fff;font:16px/1.35 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
 #view{position:fixed;inset:0;overflow:hidden;background:#000;touch-action:none}
-#vid{position:absolute;transform-origin:50% 50%;object-fit:fill}
+#clip{position:absolute;overflow:hidden}
+#vid{position:absolute;left:-1px;top:-1px;transform-origin:50% 50%;object-fit:fill}
 #frame{position:absolute;pointer-events:none;box-shadow:0 0 0 200vmax rgba(0,0,0,.62)}
 #frame.full{box-shadow:none}
 #frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5}
@@ -101,7 +102,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 </head>
 <body>
 <div id="view">
-  <video id="vid" playsinline muted autoplay></video>
+  <div id="clip"><video id="vid" playsinline muted autoplay></video></div>
   <div id="frame"><img id="ov" alt=""><div id="grid"></div></div>
   <div id="msg">Avvio fotocamera…</div>
 </div>
@@ -187,13 +188,17 @@ function layout(){
   const base={'4:3':4/3,'1:1':1,'16:9':16/9}[fmt];
   ratio=fmt==='full'?W/H:(W<H?1/base:base);
   let fw=W,fh=W/ratio;if(fh>H){fh=H;fw=H*ratio}
+  fw=Math.round(fw);fh=Math.round(fh);
   const top=$('hdr').getBoundingClientRect().bottom+8,bot=H-$('ftr').getBoundingClientRect().top+8;
   let fy=(H-fh)/2;
   if(fh<=H-top-bot)fy=top+(H-top-bot-fh)/2;else if(fh<=H-top)fy=Math.min(top,fy);
-  const fx=(W-fw)/2;
+  fy=Math.round(fy);const fx=Math.round((W-fw)/2);
   Object.assign(frame.style,{left:fx+'px',top:fy+'px',width:fw+'px',height:fh+'px'});
   const vw=vid.videoWidth||3,vh=vid.videoHeight||4,s=Math.max(fw/vw,fh/vh);
-  Object.assign(vid.style,{width:vw*s+'px',height:vh*s+'px',left:fx+(fw-vw*s)/2+'px',top:fy+(fh-vh*s)/2+'px'});
+  const sw=Math.ceil(vw*s),sh=Math.ceil(vh*s),vx=Math.round(fx+(fw-sw)/2),vy=Math.round(fy+(fh-sh)/2);
+  /* the clip trims 1px off each video edge, where iOS can draw a light seam */
+  Object.assign($('clip').style,{left:vx+1+'px',top:vy+1+'px',width:sw-2+'px',height:sh-2+'px'});
+  Object.assign(vid.style,{width:sw+'px',height:sh+'px'});
 }
 addEventListener('resize',layout);
 new ResizeObserver(layout).observe($('ftr'));
