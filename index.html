@@ -185,7 +185,7 @@ function lensName(label,i){
   if(/triple|tripla|dual|doppia/.test(l))return 'Auto';
   if(/ultra/.test(l))return 'Grandangolo 0.5×';
   if(/tele/.test(l))return 'Tele';
-  if(/^back camera$|^fotocamera posteriore$/.test(l))return '1×';
+  if(/^back camera$|^fotocamera \(?posteriore\)?$/.test(l))return '1×';
   return 'Obiettivo '+(i+1);
 }
 const isBack=d=>/back|rear|posterior|environment|facing back/i.test(d.label)||!/front|anterior|user|facing front/i.test(d.label);
